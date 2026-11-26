@@ -1,13 +1,15 @@
 (function (root) {
   'use strict';
-  const cache = new Map();
-  let localSource;
+  let pending;
+  let revision = 0;
 
-  function readLocalSource() {
-    if (!localSource) {
-      localSource = new Promise((resolve, reject) => {
+  function readSource() {
+    // Share simultaneous requests, but read corpus.js again for each generation.
+    if (!pending) {
+      pending = new Promise((resolve, reject) => {
         const script = document.createElement('script');
-        script.src = 'corpus.js';
+        script.src = `corpus.js?v=${Date.now()}-${++revision}`;
+        root.KOREM_CORPUS = undefined;
         script.onload = () => {
           script.remove();
           if (root.KOREM_CORPUS) resolve(root.KOREM_CORPUS);
@@ -15,32 +17,22 @@
         };
         script.onerror = () => {
           script.remove();
-          reject(new Error('Local corpus could not be loaded'));
+          reject(new Error('Corpus could not be loaded'));
         };
         document.head.append(script);
-      }).catch(error => { localSource = undefined; throw error; });
+      }).finally(() => { pending = undefined; });
     }
-    return localSource;
+    return pending;
   }
 
-  function load(lang) {
-    if (!['ko', 'en'].includes(lang)) return Promise.reject(new Error('Unknown language'));
-    if (!cache.has(lang)) {
-      // file:// cannot fetch local JSON. Classic scripts work without a server.
-      const pending = (location.protocol === 'file:'
-        ? readLocalSource().then(source => source[lang])
-        : fetch(`data/${lang}.json`).then(response => {
-            if (!response.ok) throw new Error('Corpus request failed');
-            return response.json();
-          }))
-        .then(sentences => {
-          if (!Array.isArray(sentences) || !sentences.length) throw new Error('Invalid corpus');
-          return Object.freeze(sentences);
-        })
-        .catch(error => { cache.delete(lang); throw error; });
-      cache.set(lang, pending);
+  async function load(lang) {
+    if (!['ko', 'en'].includes(lang)) throw new Error('Unknown language');
+    const source = await readSource();
+    const sentences = source[lang];
+    if (!Array.isArray(sentences) || !sentences.length || !sentences.every(text => typeof text === 'string' && text.length)) {
+      throw new Error('Invalid corpus');
     }
-    return cache.get(lang);
+    return Object.freeze(sentences);
   }
   root.KoremCorpus = { load };
 })(globalThis);
