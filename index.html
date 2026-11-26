@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="한국어와 영어, 원하는 길이만큼. 지문으로 만드는 무작위 텍스트 생성기."
+    />
+    <meta name="theme-color" content="#ffffff" />
+    <title>Korem Ipsum</title>
+    <link
+      rel="preload"
+      href="fonts/cmu-serif.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="preload" href="fonts/cmu-serif-bold.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="page">
+      <header class="masthead">
+        <h1>Korem Ipsum</h1>
+      </header>
+      <form id="generator" class="controls">
+        <div class="control-row">
+          <fieldset>
+            <legend>언어</legend>
+            <div class="segmented">
+              <label
+                ><input type="radio" name="language" value="ko" checked /><span
+                  >한국어</span
+                ></label
+              >
+              <label
+                ><input type="radio" name="language" value="en" /><span
+                  >English</span
+                ></label
+              >
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>출력 기준</legend>
+            <div class="segmented">
+              <label
+                ><input
+                  type="radio"
+                  name="mode"
+                  value="sentences"
+                  checked
+                /><span>문장 수</span></label
+              >
+              <label
+                ><input type="radio" name="mode" value="characters" /><span
+                  >글자 수</span
+                ></label
+              >
+            </div>
+          </fieldset>
+          <div class="amount-group">
+            <label for="amount">분량</label>
+            <div class="number-field">
+              <input
+                id="amount"
+                name="amount"
+                type="number"
+                inputmode="numeric"
+                min="1"
+                max="1000"
+                step="1"
+                value="5"
+                required
+              />
+              <span id="unit" aria-hidden="true">문장</span>
+            </div>
+          </div>
+          <button class="primary" type="submit">
+            새로 생성 <span aria-hidden="true">↻</span>
+          </button>
+        </div>
+        <div id="presets" class="presets" role="group" aria-label="추천 분량"></div>
+      </form>
+      <section class="output" aria-label="생성된 텍스트">
+        <div class="output-toolbar">
+          <p id="summary" role="status" aria-live="polite"></p>
+          <div class="actions">
+            <button
+              id="download"
+              type="button"
+              disabled
+              title="텍스트 파일로 저장"
+            >
+              저장
+            </button>
+            <button id="copy" type="button" disabled>복사하기</button>
+          </div>
+        </div>
+        <label for="result" class="sr-only">생성 결과</label>
+        <textarea
+          id="result"
+          rows="10"
+          readonly
+          spellcheck="false"
+          aria-describedby="summary"
+        ></textarea>
+        <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
+      </section>
+    </main>
+    <script src="generator.js" defer></script>
+    <script src="corpus-loader.js" defer></script>
+    <script src="app.js" defer></script>
+  </body>
+</html>
